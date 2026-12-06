@@ -28,11 +28,11 @@ npm create cloudflare@latest my-app
 # Select framework → auto-setup + deploy
 ```
 
-## vs Workers
+## Workers vs Pages
 
-- **Pages**: Static sites, JAMstack, frameworks, git workflow, file-based routing
-- **Workers**: Pure APIs, complex routing, WebSockets, scheduled tasks, email handlers
-- **Combine**: Pages Functions use Workers runtime, can bind to Workers
+- **Workers** (recommended for new projects): Static sites, SPAs, full-stack frameworks (Vite, Astro, SvelteKit, React Router, Nuxt, Next.js via [vinext](https://vinext.dev/)), APIs, Git-connected CI/CD ([Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/)), WebSockets, scheduled tasks, Durable Objects, and Queues. Start with the [`cf` CLI](https://developers.cloudflare.com/cf/) (`cf init .` / `cf deploy`, or `cf deploy ./dist`) and [`cloudflare.config.ts`](https://developers.cloudflare.com/cf/projects/cloudflare-config/) — see [workers/](../workers/) and [static-assets/](../static-assets/).
+- **Pages**: Static sites and JAMstack apps with Git integration and file-based `functions/` routing (existing Pages projects continue to work with Wrangler).
+- **Combine**: Pages Functions run on the Workers runtime and can bind to Workers via Service Bindings.
 
 ## Quick Start
 
@@ -83,6 +83,8 @@ npx wrangler pages deployment tail --project-name=my-project
 
 ## See Also
 
+- [workers](../workers/) - Cloudflare Workers runtime, `cf` CLI, and full-stack deployments
+- [static-assets](../static-assets/) - Static sites, SPAs, and frameworks on Workers
 - [pages-functions](../pages-functions/) - File-based routing, middleware
 - [d1](../d1/) - SQL database for Pages Functions
 - [kv](../kv/) - Key-value storage for caching/state

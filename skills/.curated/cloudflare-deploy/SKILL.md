@@ -12,26 +12,31 @@ Consolidated skill for building on the Cloudflare platform. Use decision trees b
 - When sandboxing blocks the deployment network calls, rerun with `sandbox_permissions=require_escalated`.
 - The deployment might take a few minutes. Use appropriate timeout values.
 
-## Authentication (Required Before Deploy)
+## CLI & Authentication (Required Before Deploy)
 
-Verify auth before `wrangler deploy`, `wrangler pages deploy`, or `npm run deploy`:
+Use the [`cf` CLI](https://developers.cloudflare.com/cf/) for new Workers projects and projects with [`cloudflare.config.ts`](https://developers.cloudflare.com/cf/projects/cloudflare-config/). Keep Wrangler for existing projects that already have `wrangler.jsonc` or `wrangler.toml` (or convert them with `cf migrate`).
 
 ```bash
-npx wrangler whoami    # Shows account if authenticated
+npm install --global cf   # Install cf CLI (Node.js 22.18+)
+cf auth whoami            # Verify authentication before deploying
+cf init .                 # Auto-configure existing app (generates cloudflare.config.ts)
+cf dev                    # Run local dev server
+cf deploy                 # Build & deploy (or `cf deploy ./dist` for prebuilt static sites)
 ```
 
-Not authenticated? → `references/wrangler/auth.md`
-- Interactive/local: `wrangler login` (one-time OAuth)
-- CI/CD: Set `CLOUDFLARE_API_TOKEN` env var
+Not authenticated?
+- Interactive/local: `cf auth login` (or `npx wrangler login` for existing Wrangler projects → `references/wrangler/auth.md`)
+- CI/CD or headless: Set `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` (see [Use `cf` in CI](https://developers.cloudflare.com/cf/ci/))
+- Discover API commands: `cf cli search "<task>"` and `cf schema <command>`
 
 ## Quick Decision Trees
 
-### "I need to run code"
+### "I need to run code or host a site/app"
 
 ```
-Need to run code?
-├─ Serverless functions at the edge → workers/
-├─ Full-stack web app with Git deploys → pages/
+Need to run code or host a site/app?
+├─ Full-stack web apps, static sites, frameworks, APIs, & Git builds → workers/ + static-assets/
+├─ Existing Cloudflare Pages projects → pages/ (and pages-functions/)
 ├─ Stateful coordination/real-time → durable-objects/
 ├─ Long-running multi-step jobs → workflows/
 ├─ Run containers → containers/
@@ -115,6 +120,7 @@ Need IaC? → pulumi/ (Pulumi), terraform/ (Terraform), or api/ (REST API)
 | Product | Reference |
 |---------|-----------|
 | Workers | `references/workers/` |
+| Workers Static Assets | `references/static-assets/` |
 | Pages | `references/pages/` |
 | Pages Functions | `references/pages-functions/` |
 | Durable Objects | `references/durable-objects/` |
@@ -185,6 +191,7 @@ Need IaC? → pulumi/ (Pulumi), terraform/ (Terraform), or api/ (REST API)
 ### Developer Tools
 | Product | Reference |
 |---------|-----------|
+| Cloudflare CLI (`cf`) | [developers.cloudflare.com/cf/](https://developers.cloudflare.com/cf/) |
 | Wrangler | `references/wrangler/` |
 | Miniflare | `references/miniflare/` |
 | C3 | `references/c3/` |

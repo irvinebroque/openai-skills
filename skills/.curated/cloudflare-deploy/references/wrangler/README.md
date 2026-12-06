@@ -1,6 +1,8 @@
 # Cloudflare Wrangler
 
-Official CLI for Cloudflare Workers - develop, manage, and deploy Workers from the command line.
+CLI for Cloudflare Workers projects configured with `wrangler.jsonc` or `wrangler.toml`.
+
+> **New projects:** For new Workers projects or existing apps without a Wrangler config file, use the [`cf` CLI](https://developers.cloudflare.com/cf/) with automatic configuration (`cf init .`, `cf dev`, `cf deploy`) and [`cloudflare.config.ts`](https://developers.cloudflare.com/cf/projects/cloudflare-config/). Keep Wrangler for existing `wrangler.jsonc`/`wrangler.toml` projects, or convert them with `cf migrate`.
 
 ## What is Wrangler?
 

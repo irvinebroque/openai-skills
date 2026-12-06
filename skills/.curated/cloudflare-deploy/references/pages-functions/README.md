@@ -14,21 +14,15 @@ Serverless functions on Cloudflare Pages using Workers runtime. Full-stack dev w
 | Background tasks (waitUntil) | [patterns.md](./patterns.md) - Background Tasks |
 | Debug errors or check limits | [gotchas.md](./gotchas.md) - Common Errors, Limits |
 
-## Decision Tree: Is This Pages Functions?
+## Decision Tree: Workers vs Pages Functions
 
 ```
-Need serverless backend? 
-├─ Yes, for a static site → Pages Functions
-├─ Yes, standalone API → Workers
-└─ Just static hosting → Pages (no functions)
-
-Have existing Worker?
-├─ Complex routing logic → Use _worker.js (Advanced Mode)
-└─ Simple routes → Migrate to /functions (File-Based)
-
-Framework-based?
-├─ Next.js/SvelteKit/Remix → Uses _worker.js automatically
-└─ Vanilla/HTML/React SPA → Use /functions
+Starting a new project?
+├─ Static site, SPA, full-stack framework, or API → Workers + Static Assets (../workers/, ../static-assets/)
+└─ Working on an existing Cloudflare Pages project?
+   ├─ Need file-based serverless routes → Pages Functions (/functions)
+   ├─ Need custom routing / WebSockets → Advanced Mode (_worker.js)
+   └─ Static files only → Pages (no functions)
 ```
 
 ## File-Based Routing
@@ -93,6 +87,7 @@ export function onRequest(context) {
 - TypeScript setup → [configuration.md](./configuration.md)
 
 ## See Also
+- [workers](../workers/) - Workers runtime API, `cf` CLI, and full-stack deployments
+- [static-assets](../static-assets/) - Static sites, SPAs, and frameworks on Workers
 - [pages](../pages/) - Pages platform overview and static site deployment
-- [workers](../workers/) - Workers runtime API reference
 - [d1](../d1/) - D1 database integration with Pages Functions

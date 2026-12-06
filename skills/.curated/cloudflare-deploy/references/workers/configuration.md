@@ -1,6 +1,73 @@
 # Workers Configuration
 
-## wrangler.jsonc (Recommended)
+## Automatic Configuration with the `cf` CLI (Recommended)
+
+For new projects and existing apps without a Wrangler config file, let the [`cf` CLI](https://developers.cloudflare.com/cf/) generate [`cloudflare.config.ts`](https://developers.cloudflare.com/cf/projects/cloudflare-config/) automatically instead of hand-authoring config from scratch:
+
+```bash
+cf init my-worker   # New project (scaffolds cloudflare.config.ts, Vite plugin, scripts)
+cf init .           # Existing app (auto-detects framework/build output & creates cloudflare.config.ts)
+```
+
+Requires `"type": "module"` in `package.json`, Node.js 22.18+ (Bun is not supported), and `cf` installed as a devDependency (`npm install --save-dev cf`, added automatically by `cf init`) so TypeScript can resolve `cf/config`.
+
+### Customizing `cloudflare.config.ts`
+
+Extend the generated file with typed `bindings`, `triggers`, `assets`, or mode-based configuration:
+
+```typescript
+import { bindings, defineConfig, triggers } from "cf/config";
+import * as entrypoint from "./src/index.ts" with { type: "cf-worker" };
+
+export default defineConfig(({ mode }) => {
+  const isStaging = mode === "staging";
+  return {
+    worker: {
+      name: isStaging ? "my-worker-staging" : "my-worker",
+      entrypoint,
+      compatibilityDate: "2026-11-27", // Use a recent compatibility date
+      assets: {
+        notFoundHandling: "single-page-application", // Optional for SPAs ("404-page" for SSGs)
+        runWorkerFirst: ["/api/*"],
+      },
+      env: {
+        ENVIRONMENT: bindings.text(isStaging ? "staging" : "production"),
+        MY_KV: bindings.kv({ id: "abc123" }),
+        MY_BUCKET: bindings.r2({ name: "my-bucket" }),
+        DB: bindings.d1({ name: "my-db" }),
+        API_KEY: bindings.secret(),
+      },
+      triggers: [triggers.scheduled({ schedule: "0 */6 * * *" })],
+    },
+  };
+});
+```
+
+- `cloudflare.config.ts` does **not** have an `assets.directory` field; static assets come from Vite's build (`@cloudflare/vite-plugin`), `cf init .`, or positional `cf deploy ./dist` for prebuilt static builds.
+- Return a complete config object for each `mode` (modes do not inherit/merge blocks).
+- Generate binding and runtime types with `cf workers types` (writes `.cloudflare/types/index.d.ts`, updated automatically by `@cloudflare/vite-plugin`). Include `".cloudflare/types"` and `"cloudflare.config.ts"` in `tsconfig.json`.
+
+### `cf` Deploy & CI Commands
+
+```bash
+cf dev                                          # Local development
+cf deploy                                       # Build & deploy to production
+cf deploy --mode staging                        # Deploy staging mode
+cf deploy --dry-run                             # Validate without uploading
+cf deploy ./dist                                # Deploy prebuilt static assets only
+
+# CI / GitHub Actions (with CLOUDFLARE_API_TOKEN & CLOUDFLARE_ACCOUNT_ID):
+npx cf build
+npx cf deploy --prebuilt --mode production
+```
+
+See [Use `cf` in CI](https://developers.cloudflare.com/cf/ci/) and [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/) for Git-connected deploys.
+
+---
+
+## Existing Wrangler Projects (`wrangler.jsonc`)
+
+Keep Wrangler for existing projects that already have `wrangler.jsonc` or `wrangler.toml` (do not run `cf init .` or `cf deploy` directly in a Wrangler repo without converting first via `cf migrate`).
 
 ```jsonc
 {
