@@ -9,6 +9,7 @@ Cloudflare Workers run on V8 isolates (NOT containers/VMs):
 - Global deployment across 300+ locations
 - Web standards compliant (fetch, URL, Headers, Request, Response)
 - Support JS/TS, Python, Rust, and WebAssembly
+- Built-in [Static Assets](../static-assets/README.md), full-stack web frameworks (Vite, Astro, SvelteKit, React Router, Nuxt, Next.js via [vinext](https://vinext.dev/)), and Git-connected CI/CD via [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/)
 
 **Key principle**: Workers use web platform APIs wherever possible for portability.
 
@@ -24,26 +25,35 @@ export default {
 
 **Handler parameters**:
 - `request`: Incoming HTTP request (standard Request object)
-- `env`: Environment bindings (KV, D1, R2, secrets, vars)
+- `env`: Environment bindings (KV, D1, R2, ASSETS, secrets, vars)
 - `ctx`: Execution context (`waitUntil`, `passThroughOnException`)
 
-## Essential Commands
+## Essential Commands (`cf` CLI)
+
+Use the [`cf` CLI](https://developers.cloudflare.com/cf/) with automatic configuration and [`cloudflare.config.ts`](https://developers.cloudflare.com/cf/projects/cloudflare-config/) for new projects:
 
 ```bash
-npx wrangler dev                    # Local dev
-npx wrangler dev --remote           # Remote dev (actual resources)
-npx wrangler deploy                 # Production
-npx wrangler deploy --env staging   # Specific environment
-npx wrangler tail                   # Stream logs
-npx wrangler secret put API_KEY     # Set secret
+npm install --global cf              # Install cf CLI (Node.js 22.18+)
+cf init my-worker                    # Create a new Workers project
+cf init .                            # Auto-configure an existing app (generates cloudflare.config.ts)
+cf dev                               # Local dev server
+cf build                             # Build into .cloudflare/output/v1/
+cf deploy                            # Build & deploy to production
+cf deploy ./dist                     # Deploy a prebuilt static output directory
+cf deploy --mode staging             # Deploy a specific mode
+cf previews deploy                   # Deploy a preview URL
+cf workers types                     # Generate .cloudflare/types/index.d.ts
 ```
+
+For existing projects with `wrangler.jsonc`/`wrangler.toml`, continue using `npx wrangler dev` / `npx wrangler deploy` (or convert with `cf migrate`). For live log tailing or single-secret updates, use `npx wrangler tail <WORKER_NAME>` or `cf deploy --secrets-file <PATH>`.
 
 ## When to Use Workers
 
+- Static sites, SPAs, and full-stack web apps (with [Workers Static Assets](../static-assets/README.md) and [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/))
+- Web frameworks (Vite/React/Vue, Astro, SvelteKit, React Router, Nuxt, Next.js with [vinext](https://vinext.dev/))
 - API endpoints at the edge
 - Request/response transformation
 - Authentication/authorization layers
-- Static asset optimization
 - A/B testing and feature flags
 - Rate limiting and security
 - Proxy/routing logic
@@ -52,9 +62,16 @@ npx wrangler secret put API_KEY     # Set secret
 ## Quick Start
 
 ```bash
-npm create cloudflare@latest my-worker -- --type hello-world
+# New Worker project
+cf init my-worker
 cd my-worker
-npx wrangler dev
+cf dev
+cf deploy
+
+# Existing web app / framework (auto-detects framework and generates cloudflare.config.ts)
+cf init .
+cf dev
+cf deploy
 ```
 
 ## Handler Signatures
@@ -76,23 +93,25 @@ async tail(events: TraceItem[], env: Env, ctx: ExecutionContext): Promise<void>
 ## Resources
 
 **Docs**: https://developers.cloudflare.com/workers/  
-**Examples**: https://developers.cloudflare.com/workers/examples/  
+**`cf` CLI**: https://developers.cloudflare.com/cf/  
+**Static Assets**: https://developers.cloudflare.com/workers/static-assets/  
+**Workers Builds (Git CI/CD)**: https://developers.cloudflare.com/workers/ci-cd/builds/  
 **Runtime APIs**: https://developers.cloudflare.com/workers/runtime-apis/
 
 ## In This Reference
 
-- [Configuration](./configuration.md) - wrangler.jsonc setup, bindings, environments
+- [Configuration](./configuration.md) - `cf init .`, `cloudflare.config.ts` (and `wrangler.jsonc`), bindings, modes
 - [API](./api.md) - Runtime APIs, bindings, execution context
 - [Patterns](./patterns.md) - Common workflows, testing, optimization
-- [Frameworks](./frameworks.md) - Hono, routing, validation
+- [Frameworks](./frameworks.md) - Full-stack frameworks (`vinext`, Vite, Astro, SvelteKit) & API routers (Hono)
 - [Gotchas](./gotchas.md) - Common issues, limits, troubleshooting
 
 ## Reading Order
 
 | Task | Start With | Then Read |
 |------|------------|-----------|
-| First Worker | README → Configuration → API | Patterns |
-| Add framework | Frameworks | Configuration (bindings) |
+| First Worker or web app | README → Configuration → API | Patterns |
+| Static site / full-stack app | [Static Assets](../static-assets/README.md) → Frameworks | Configuration |
 | Add storage/bindings | Configuration → API (binding usage) | See Also links |
 | Debug issues | Gotchas | API (specific binding docs) |
 | Production optimization | Patterns | API (caching, streaming) |
@@ -100,9 +119,10 @@ async tail(events: TraceItem[], env: Env, ctx: ExecutionContext): Promise<void>
 
 ## See Also
 
+- [Static Assets](../static-assets/README.md) - Serving SPAs, SSGs, and full-stack frontends on Workers
 - [KV](../kv/README.md) - Key-value storage
 - [D1](../d1/README.md) - SQL database
 - [R2](../r2/README.md) - Object storage
 - [Durable Objects](../durable-objects/README.md) - Stateful coordination
 - [Queues](../queues/README.md) - Message queues
-- [Wrangler](../wrangler/README.md) - CLI tool reference
+- [Wrangler](../wrangler/README.md) - CLI reference for existing Wrangler projects

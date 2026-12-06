@@ -56,23 +56,16 @@
 
 ## Framework-Specific
 
-### ⚠️ Deprecated Frameworks
+### ⚠️ Unmaintained Pages Adapters (Use Workers)
 
-**Next.js**: Official adapter (`@cloudflare/next-on-pages`) **deprecated** and unmaintained.
-- **Problem**: No updates since 2024; incompatible with Next.js 15+; missing App Router features
-- **Cause**: Cloudflare discontinued official support; community fork exists but limited
-- **Solutions**:
-  1. **Recommended**: Use Vercel (official Next.js host)
-  2. **Advanced**: Self-host on Workers using custom adapter (complex, unsupported)
-  3. **Migration**: Switch to SvelteKit/Nuxt (similar DX, full Pages support)
+**Next.js**: The Pages adapter (`@cloudflare/next-on-pages`) is unmaintained and does not support modern Next.js features.
+- **Recommended on Cloudflare**: Deploy Next.js to **Cloudflare Workers** using **[vinext](https://vinext.dev/)** ([Next.js on Cloudflare Workers](https://developers.cloudflare.com/workers/framework-guides/web-apps/nextjs/)):
+  - Existing project: `npx vinext check`, `npx vinext init` (select Cloudflare Workers), `npm run dev:vinext`, `npm run build:vinext`, `npx @vinext/cloudflare deploy` (or `cf init .` for Next.js 16+).
+  - New project: `npm create cloudflare@latest my-next-app -- --framework=next`.
+  - Static export (`output: "export"`): `cf deploy ./out`.
 
-**Remix**: Official adapter (`@remix-run/cloudflare-pages`) **deprecated**.
-- **Problem**: No maintenance from Remix team; compatibility issues with Remix v2+
-- **Cause**: Remix team deprecated all framework adapters
-- **Solutions**:
-  1. **Recommended**: Migrate to SvelteKit (similar file-based routing, better DX)
-  2. **Alternative**: Use Astro (static-first with optional SSR)
-  3. **Workaround**: Continue using deprecated adapter (no future support)
+**Remix / React Router**: The Pages adapter (`@remix-run/cloudflare-pages`) is unmaintained.
+- **Recommended on Cloudflare**: Use **React Router v7** on **Cloudflare Workers** with `@cloudflare/vite-plugin` and `cf init .` → `cf deploy`.
 
 ### ✅ Supported Frameworks
 
