@@ -24,10 +24,10 @@ npx wrangler kv namespace create MY_KV  # Get real ID
 
 | Need | Platform |
 |------|----------|
-| Git integration, branch previews | `--platform=pages` |
-| Durable Objects, D1, Queues | Workers (default) |
+| Full-stack apps, static sites, frameworks, Git builds & previews ([Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/)), Durable Objects, D1, Queues | Workers (default) |
+| Specifically targeting Cloudflare Pages (`functions/` routing) | `--platform=pages` |
 
-Wrong platform? Recreate with correct `--platform` flag.
+Wrong platform? Recreate with the desired `--platform` flag.
 
 ## TypeScript Issues
 

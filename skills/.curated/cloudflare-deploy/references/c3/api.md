@@ -54,14 +54,14 @@ CF_TELEMETRY_DISABLED=1     # Disable telemetry
 # TypeScript Worker
 npm create cloudflare@latest my-api -- --type=hello-world --lang=ts --no-deploy
 
-# Next.js on Pages
-npm create cloudflare@latest my-app -- --type=web-app --framework=next --platform=pages --ts
+# Next.js on Workers (uses vinext)
+npm create cloudflare@latest my-app -- --framework=next
 
-# Astro blog
+# Astro site on Workers
 npm create cloudflare@latest my-blog -- --type=web-app --framework=astro --ts --deploy
 
 # CI: non-interactive
-npm create cloudflare@latest my-app -- --type=web-app --framework=next --ts --no-git --no-deploy
+npm create cloudflare@latest my-app -- --type=web-app --framework=astro --ts --no-git --no-deploy
 
 # GitHub template
 npm create cloudflare@latest -- --template=cloudflare/templates/worker-openapi

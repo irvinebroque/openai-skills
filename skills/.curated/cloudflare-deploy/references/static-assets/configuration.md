@@ -1,8 +1,40 @@
 ## Configuration
 
-### Basic Setup
+### Automatic Setup with the `cf` CLI (Recommended)
 
-Minimal configuration requires only `assets.directory`:
+Run `cf init .` from your project root to let the [`cf` CLI](https://developers.cloudflare.com/cf/) detect your supported framework and generate [`cloudflare.config.ts`](https://developers.cloudflare.com/cf/projects/cloudflare-config/).
+
+For static sites without a supported builder, use the site’s own build and preview commands, even after `cf init .`. Run the generated deploy script or pass the output directory explicitly: `cf deploy ./dist` for production or `cf previews deploy ./dist` for a preview. Replace `./dist` with your output directory.
+
+- Set `"type": "module"` in `package.json` and install `cf` as a devDependency (`npm install --save-dev cf@latest`, added automatically by `cf init .`).
+- `cloudflare.config.ts` does **not** have an `assets.directory` field. Static assets come from Vite's client build (`@cloudflare/vite-plugin`), `assetsDirectory` in `wrangler.config.ts` for Wrangler builds, or positional `cf deploy ./dist`.
+
+Optional runtime customization in `cloudflare.config.ts` (uses camelCase fields):
+
+```typescript
+import { bindings, defineConfig } from "cf/config";
+import * as entrypoint from "./worker/index.ts" with { type: "cf-worker" };
+
+export default defineConfig({
+  worker: {
+    name: "my-worker",
+    entrypoint, // Omit for assets-only Workers
+    compatibilityDate: "2026-11-27",
+    assets: {
+      notFoundHandling: "single-page-application", // "single-page-application" | "404-page" | "none"
+      htmlHandling: "auto-trailing-slash",
+      runWorkerFirst: ["/api/*", "!/api/docs/*"],
+    },
+    env: {
+      ASSETS: bindings.assets(), // Optional: expose env.ASSETS inside Worker code
+    },
+  },
+});
+```
+
+### Existing Wrangler Projects (`wrangler.jsonc`)
+
+Minimal Wrangler configuration requires only `assets.directory`:
 
 ```jsonc
 {
@@ -126,7 +158,7 @@ node_modules/
 
 ### Vite Plugin Integration
 
-For Vite-based projects, use `@cloudflare/vite-plugin`:
+For Vite 7 or 8 projects, `cf init .` installs `@cloudflare/vite-plugin` and adds `cloudflare()` to `vite.config.ts` when you export a supported `defineConfig` object:
 
 ```typescript
 // vite.config.ts
@@ -134,23 +166,16 @@ import { defineConfig } from 'vite';
 import { cloudflare } from '@cloudflare/vite-plugin';
 
 export default defineConfig({
-  plugins: [
-    cloudflare({
-      assets: {
-        directory: './dist',
-        binding: 'ASSETS'
-      }
-    })
-  ]
+  plugins: [cloudflare()],
 });
 ```
 
 **Features:**
 
-- Automatic asset detection during dev
-- Hot module replacement for assets
-- Production build integration
-- Requires: Wrangler 4.0.0+, `@cloudflare/vite-plugin` 1.0.0+
+- Static assets come directly from Vite's client build (`publicDir` + bundled client output)
+- Runtime asset behavior (`notFoundHandling`, `htmlHandling`, `runWorkerFirst`) configured in `cloudflare.config.ts` (or `wrangler.jsonc` in Wrangler projects)
+- Hot module replacement and full Workers runtime simulation during `cf dev`
+- Generates `.cloudflare/types/index.d.ts` automatically during dev and build
 
 ### Key Compatibility Dates
 

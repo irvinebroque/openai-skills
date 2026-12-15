@@ -185,11 +185,11 @@ export default defineEventHandler(async (event) => {
 });
 ```
 
-**⚠️ Framework Status** (2026):
-- ✅ **Supported**: SvelteKit, Astro, Nuxt, Qwik, Solid Start
-- ❌ **Deprecated**: Next.js (`@cloudflare/next-on-pages`), Remix (`@remix-run/cloudflare-pages`)
+**⚠️ Framework Adapters on Pages**:
+- ✅ **Supported on Pages**: SvelteKit, Astro, Nuxt, Qwik, Solid Start
+- ⚠️ **Use Cloudflare Workers instead**: Next.js ([vinext](https://vinext.dev/) — replaces unmaintained `@cloudflare/next-on-pages`), React Router v7 (replaces `@remix-run/cloudflare-pages`)
 
-For deprecated frameworks, see [gotchas.md](./gotchas.md#framework-specific) for migration options.
+See [gotchas.md](./gotchas.md#framework-specific) and [workers/frameworks.md](../workers/frameworks.md) for setup options.
 
 [Framework Guides](https://developers.cloudflare.com/pages/framework-guides/)
 

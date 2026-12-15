@@ -6,11 +6,11 @@
 # TypeScript API Worker
 npm create cloudflare@latest my-api -- --type=hello-world --lang=ts --deploy
 
-# Next.js on Pages
-npm create cloudflare@latest my-app -- --type=web-app --framework=next --platform=pages --ts --deploy
+# Next.js on Workers (uses vinext)
+npm create cloudflare@latest my-app -- --framework=next
 
-# Astro static site  
-npm create cloudflare@latest my-blog -- --type=web-app --framework=astro --platform=pages --ts
+# Astro site on Workers
+npm create cloudflare@latest my-blog -- --type=web-app --framework=astro --ts
 ```
 
 ## CI/CD (GitHub Actions)
@@ -64,12 +64,21 @@ npm create cloudflare@latest my-app -- --template=../my-template
 
 ## Existing Projects
 
-```bash
-# Add Cloudflare to existing Worker
-npm create cloudflare@latest . -- --type=pre-existing --existing-script=./dist/index.js
+Use the [`cf` CLI](https://developers.cloudflare.com/cf/) to auto-configure an existing web app or framework and generate [`cloudflare.config.ts`](https://developers.cloudflare.com/cf/projects/cloudflare-config/):
 
-# Add to existing framework app
-npm create cloudflare@latest . -- --type=web-app --framework=next --platform=pages --ts
+```bash
+# Auto-configure existing web app / framework for Workers
+cf init .
+
+# Existing Next.js app (using vinext on Workers)
+npx vinext check
+npx vinext init
+```
+
+For existing Wrangler scripts:
+
+```bash
+npm create cloudflare@latest . -- --type=pre-existing --existing-script=./dist/index.js
 ```
 
 ## Post-Creation Checklist

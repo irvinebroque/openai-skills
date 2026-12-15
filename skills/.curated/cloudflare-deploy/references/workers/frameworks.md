@@ -1,6 +1,16 @@
 # Workers Frameworks
 
-## Hono (Recommended)
+## Full-Stack Web Frameworks
+
+Cloudflare Workers supports full-stack frameworks with [Workers Static Assets](../static-assets/README.md) and Git-connected CI/CD via [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/).
+
+- **Vite (React, Vue, Solid), React Router v7, TanStack Start, SvelteKit, Astro 7+**: Run `cf init .` to auto-configure [`cloudflare.config.ts`](https://developers.cloudflare.com/cf/projects/cloudflare-config/) (and `@cloudflare/vite-plugin` for Vite-based projects), then `cf dev` and `cf deploy`.
+- **Nuxt**: `cf init .` supports Nuxt 4.7+ with the Vite server builder. For `server/` routes, middleware, or plugins, use [Wrangler](https://developers.cloudflare.com/workers/framework-guides/web-apps/more-web-frameworks/nuxt/).
+- **Next.js**: Use **[vinext](https://vinext.dev/)** ([Next.js on Cloudflare Workers](https://developers.cloudflare.com/workers/framework-guides/web-apps/nextjs/)):
+  - New project: `npm create cloudflare@latest my-next-app -- --framework=next`
+  - Existing Next.js app: `npx vinext check`, `npx vinext init` (choose Cloudflare Workers), `npm run dev:vinext`, `npm run build:vinext`, `npx @vinext/cloudflare deploy` (or `cf init .` for Next.js 16+, or `cf deploy ./out` for static exports).
+
+## Hono (Recommended API Framework)
 
 Workers-native web framework with excellent TypeScript support and middleware ecosystem.
 
@@ -26,9 +36,9 @@ export default app;
 
 ### Typed Environment
 
-```typescript
-import type { Env } from './.wrangler/types/runtime';
+Use the generated global `Env` type. `cf workers types` writes `.cloudflare/types/index.d.ts`; in existing Wrangler projects, `npx wrangler types` writes `worker-configuration.d.ts` by default.
 
+```typescript
 const app = new Hono<{ Bindings: Env }>();
 
 app.get('/data', async (c) => {
