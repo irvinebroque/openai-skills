@@ -41,7 +41,7 @@ cf build                             # Build into .cloudflare/output/v1/
 cf deploy                            # Build & deploy to production
 cf deploy ./dist                     # Deploy a prebuilt static output directory
 cf deploy --mode staging             # Deploy a specific mode
-cf previews deploy                   # Deploy a preview URL
+cf previews deploy                   # Preview a supported app; use `cf previews deploy ./dist` for static output
 cf workers types                     # Generate .cloudflare/types/index.d.ts
 ```
 

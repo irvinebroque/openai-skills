@@ -7,14 +7,15 @@ Expert guidance for deploying and configuring static assets with Cloudflare Work
 Use the [`cf` CLI](https://developers.cloudflare.com/cf/) to automatically configure [`cloudflare.config.ts`](https://developers.cloudflare.com/cf/projects/cloudflare-config/) and deploy:
 
 ```bash
-# Existing Vite / SPA / full-stack web app (auto-detects framework and adds @cloudflare/vite-plugin)
+# Supported Vite or framework app
 cf init .
 cf dev
 cf deploy
 
 # Prebuilt static site / SSG (Hugo, Zola, MkDocs, Vite < 7, or static exports)
 npm run build        # or your SSG build command
-cf deploy ./dist     # deploy the built output directory directly (no config file required)
+cf deploy ./dist           # Replace ./dist with your actual output directory
+cf previews deploy ./dist  # For a preview instead
 ```
 
 For Git-connected CI/CD and automatic preview URLs per branch/PR, connect your repository to [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/).
