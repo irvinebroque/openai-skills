@@ -14,12 +14,12 @@ Consolidated skill for building on the Cloudflare platform. Use decision trees b
 
 ## CLI & Authentication (Required Before Deploy)
 
-Use the [`cf` CLI](https://developers.cloudflare.com/cf/) for new Workers projects and projects with [`cloudflare.config.ts`](https://developers.cloudflare.com/cf/projects/cloudflare-config/). Keep Wrangler for existing projects that already have `wrangler.jsonc` or `wrangler.toml` (or convert them with `cf migrate`).
+Use the [`cf` CLI](https://developers.cloudflare.com/cf/) for new Workers projects and projects with [`cloudflare.config.ts`](https://developers.cloudflare.com/cf/projects/cloudflare-config/). For existing `wrangler.jsonc`, `wrangler.json`, or `wrangler.toml` projects, preview migration with `cf migrate --dry-run` and use `cf migrate` to convert. Keep Wrangler until migrated.
 
 ```bash
-npm install --global cf   # Install cf CLI (Node.js 22.18+)
+npm install --global cf@latest  # Use a current Node.js LTS patch release
 cf auth whoami            # Verify authentication before deploying
-cf init .                 # Auto-configure existing app (generates cloudflare.config.ts)
+cf init .                 # Auto-configure a supported existing app (generates cloudflare.config.ts)
 cf dev                    # Run local dev server
 cf deploy                 # Build & deploy (or `cf deploy ./dist` for prebuilt static sites)
 ```

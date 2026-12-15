@@ -4,8 +4,8 @@
 
 Run `cf init .` from your project root to let the [`cf` CLI](https://developers.cloudflare.com/cf/) detect your framework or built static directory and generate [`cloudflare.config.ts`](https://developers.cloudflare.com/cf/projects/cloudflare-config/) (or deploy a prebuilt static output directly with `cf deploy ./dist`).
 
-- Requires `"type": "module"` in `package.json` and `cf` as a devDependency (`npm install --save-dev cf`, added automatically by `cf init .`).
-- `cloudflare.config.ts` does **not** have an `assets.directory` field. Static assets come from Vite's build (`@cloudflare/vite-plugin`), `cf init .`, or positional `cf deploy ./dist`.
+- Set `"type": "module"` in `package.json` and install `cf` as a devDependency (`npm install --save-dev cf@latest`, added automatically by `cf init .`).
+- `cloudflare.config.ts` does **not** have an `assets.directory` field. Static assets come from Vite's client build (`@cloudflare/vite-plugin`), `assetsDirectory` in `wrangler.config.ts` for Wrangler builds, or positional `cf deploy ./dist`.
 
 Optional runtime customization in `cloudflare.config.ts` (uses camelCase fields):
 
@@ -156,7 +156,7 @@ node_modules/
 
 ### Vite Plugin Integration
 
-For Vite 7+ projects, `cf init .` installs `@cloudflare/vite-plugin` and adds `cloudflare()` to `vite.config.ts` (ensure `vite.config.ts` has a `plugins: []` array so `cf init .` can update it automatically):
+For Vite 7 or 8 projects, `cf init .` installs `@cloudflare/vite-plugin` and adds `cloudflare()` to `vite.config.ts` when you export a supported `defineConfig` object:
 
 ```typescript
 // vite.config.ts

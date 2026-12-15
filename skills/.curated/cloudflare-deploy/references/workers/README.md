@@ -33,9 +33,9 @@ export default {
 Use the [`cf` CLI](https://developers.cloudflare.com/cf/) with automatic configuration and [`cloudflare.config.ts`](https://developers.cloudflare.com/cf/projects/cloudflare-config/) for new projects:
 
 ```bash
-npm install --global cf              # Install cf CLI (Node.js 22.18+)
-cf init my-worker                    # Create a new Workers project
-cf init .                            # Auto-configure an existing app (generates cloudflare.config.ts)
+npm install --global cf@latest       # Install cf CLI (current Node.js LTS patch)
+cf init my-worker && cd my-worker    # Create a new Workers project
+cf init .                            # OR: configure a supported existing app (generates cloudflare.config.ts)
 cf dev                               # Local dev server
 cf build                             # Build into .cloudflare/output/v1/
 cf deploy                            # Build & deploy to production
@@ -45,7 +45,7 @@ cf previews deploy                   # Deploy a preview URL
 cf workers types                     # Generate .cloudflare/types/index.d.ts
 ```
 
-For existing projects with `wrangler.jsonc`/`wrangler.toml`, continue using `npx wrangler dev` / `npx wrangler deploy` (or convert with `cf migrate`). For live log tailing or single-secret updates, use `npx wrangler tail <WORKER_NAME>` or `cf deploy --secrets-file <PATH>`.
+For existing projects with `wrangler.jsonc`/`wrangler.toml`, continue using `npx wrangler dev` / `npx wrangler deploy` (or convert with `cf migrate`). With `cf`, use `cf observability tail --worker <WORKER_NAME>` for live logs (enable Workers Logs first) and `cf workers secrets update <NAME> --worker <WORKER_NAME>` to rotate one secret.
 
 ## When to Use Workers
 

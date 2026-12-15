@@ -9,7 +9,7 @@ cf init my-worker   # New project (scaffolds cloudflare.config.ts, Vite plugin, 
 cf init .           # Existing app (auto-detects framework/build output & creates cloudflare.config.ts)
 ```
 
-Requires `"type": "module"` in `package.json`, Node.js 22.18+ (Bun is not supported), and `cf` installed as a devDependency (`npm install --save-dev cf`, added automatically by `cf init`) so TypeScript can resolve `cf/config`.
+Set `"type": "module"` in `package.json`, use the latest patch of a supported Node.js LTS release (Bun is not supported), and install `cf` as a devDependency (`npm install --save-dev cf@latest`, added automatically by `cf init`) so TypeScript can resolve `cf/config`.
 
 ### Customizing `cloudflare.config.ts`
 
@@ -43,8 +43,9 @@ export default defineConfig(({ mode }) => {
 });
 ```
 
-- `cloudflare.config.ts` does **not** have an `assets.directory` field; static assets come from Vite's build (`@cloudflare/vite-plugin`), `cf init .`, or positional `cf deploy ./dist` for prebuilt static builds.
+- `cloudflare.config.ts` does **not** have an `assets.directory` field; static assets come from Vite's client build (`@cloudflare/vite-plugin`), `assetsDirectory` in `wrangler.config.ts` for Wrangler builds, or positional `cf deploy ./dist` for prebuilt static builds.
 - Return a complete config object for each `mode` (modes do not inherit/merge blocks).
+- For `API_KEY: bindings.secret()`, provide the value on the first deploy with `cf deploy --secrets-file .env.production` (keep the file out of Git).
 - Generate binding and runtime types with `cf workers types` (writes `.cloudflare/types/index.d.ts`, updated automatically by `@cloudflare/vite-plugin`). Include `".cloudflare/types"` and `"cloudflare.config.ts"` in `tsconfig.json`.
 
 ### `cf` Deploy & CI Commands
@@ -58,7 +59,7 @@ cf deploy ./dist                                # Deploy prebuilt static assets 
 
 # CI / GitHub Actions (with CLOUDFLARE_API_TOKEN & CLOUDFLARE_ACCOUNT_ID):
 npx cf build
-npx cf deploy --prebuilt --mode production
+npx cf deploy --prebuilt
 ```
 
 See [Use `cf` in CI](https://developers.cloudflare.com/cf/ci/) and [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/) for Git-connected deploys.
@@ -171,8 +172,7 @@ Bindings without IDs are auto-created:
 ### Automatic Type Generation (Recommended)
 
 ```bash
-npm install -D @cloudflare/workers-types
-npx wrangler types  # Generates .wrangler/types/runtime.d.ts from wrangler.jsonc
+npx wrangler types  # Generates worker-configuration.d.ts for existing Wrangler projects
 ```
 
 `tsconfig.json`:
@@ -182,17 +182,15 @@ npx wrangler types  # Generates .wrangler/types/runtime.d.ts from wrangler.jsonc
   "compilerOptions": {
     "target": "ES2022",
     "lib": ["ES2022"],
-    "types": ["@cloudflare/workers-types"]
+    "types": ["./worker-configuration.d.ts"]
   },
-  "include": [".wrangler/types/**/*.ts", "src/**/*"]
+  "include": ["src/**/*"]
 }
 ```
 
-Import generated types:
+Use the generated global `Env` type directly:
 
 ```typescript
-import type { Env } from './.wrangler/types/runtime';
-
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     await env.MY_KV.get('key');  // Fully typed, autocomplete works
